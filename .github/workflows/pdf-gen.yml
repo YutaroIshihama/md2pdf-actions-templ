@@ -1,18 +1,19 @@
 name: Generate PDF via Typst (Official Docker)
 
 on:
+  workflow_call:
   workflow_dispatch:
-
+  
 jobs:
   build:
     runs-on: ubuntu-latest
     container:
       image: docker://pandoc/typst:latest
-      options: --user root # 権限エラーを防ぐ
+      options: --user root
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Install Noto CJK fonts (if missing)
         run: |
@@ -35,22 +36,22 @@ jobs:
 
       - name: Generate PDF
         run: |
-          sed -i 's/\.pdf)/.png)/g' mnscrpt.md
           pandoc mnscrpt.md \
             -o mnscrpt.pdf \
             --pdf-engine=typst \
             --template=templates/custom.typ \
+            --resource-path=.:img \
             --filter pandoc-crossref \
             --citeproc \
             --number-sections \
             --bibliography="refs/refs.bib" \
             --csl="refs/aip.csl" \
-            --metadata-file <(echo "abstract-title: ''") \
+            -M "figureTitle:Fig." \
             -M "figPrefix:Fig." \
             -M "eqnPrefix:Eq."
 
       - name: Upload PDF artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: manuscript-pdf
           path: mnscrpt.pdf
