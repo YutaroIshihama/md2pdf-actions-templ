@@ -1,4 +1,4 @@
-name: Generate PDF via Typst (Official Docker)
+name: Generate PDF via Typst
 
 on:
   workflow_call:
@@ -6,34 +6,12 @@ on:
   
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container:
-      image: docker://pandoc/typst:latest
-      options: --user root
+    runs-on: [self-hosted, Linux, X64, kkr]
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         
-      - name: Install Noto CJK fonts (if missing)
-        run: |
-          # try apk (alpine) then apt (debian/ubuntu)
-          if command -v apk >/dev/null 2>&1; then
-            apk add --no-cache font-noto-cjk font-noto
-          else
-            apt-get update
-            apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto
-            rm -rf /var/lib/apt/lists/*
-          fi
-          fc-cache -f || true
-          fc-list :family | grep -i noto || true
-          
-      - name: Verify typst and pandoc
-        run: |
-          which typst || true
-          typst --version || true
-          pandoc --version || true
-
       - name: Generate PDF
         run: |
           pandoc mnscrpt.md \
